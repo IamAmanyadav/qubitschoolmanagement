@@ -2,14 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import {
-  BookOpen,
-  Users,
-  CalendarCheck,
-  Clock,
-  MessageSquare,
-  ArrowUpRight,
-} from "lucide-react";
+import { Megaphone, BookOpen, Users, CalendarCheck, Clock, MessageSquare, ArrowUpRight } from "lucide-react";
 import { useEduManage } from "@/lib/store";
 import { Badge, Card } from "@/components/ui/primitives";
 
@@ -22,8 +15,11 @@ const WEEKLY_SCHEDULE = [
 ];
 
 export default function TeacherDashboardPage() {
-  const { teachers, students, ptms, activities } = useEduManage();
+  const { teachers, students, ptms, activities, notices } = useEduManage();
   const me = teachers[0]; // Dr. Eleanor Vance
+  const teacherNotices = notices.filter(
+    (n) => n.audience === "All" || n.audience === "Teachers"
+  );
 
   const assignedClasses = me?.assignedClasses || ["Grade 10 - A", "Grade 10 - B", "Grade 9 - A"];
   const myStudents = students.filter((s) =>
@@ -139,11 +135,25 @@ export default function TeacherDashboardPage() {
         </Card>
 
         <Card className="p-5">
-          <h3 className="text-sm font-semibold text-[#111827] mb-4">
-            Recent Activities
+          <h3 className="text-sm font-semibold text-[#111827] mb-4 flex items-center gap-2">
+            <Megaphone className="w-4 h-4 text-[#2563EB]" /> School Notices &amp; Activity
           </h3>
-          <div className="space-y-3.5">
-            {activities.slice(0, 5).map((act) => (
+          <div className="space-y-3 mb-4">
+            {teacherNotices.slice(0, 2).map((n) => (
+              <div
+                key={n.id}
+                className="p-3 rounded-[10px] bg-[#EFF6FF]/60 border border-[#DBEAFE]"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-semibold text-[#111827]">{n.title}</p>
+                  <Badge variant="default">{n.category}</Badge>
+                </div>
+                <p className="text-[11px] text-[#64748B] mt-1 line-clamp-2">{n.message}</p>
+              </div>
+            ))}
+          </div>
+          <div className="space-y-3 pt-3 border-t border-[#E2E8F0]">
+            {activities.slice(0, 3).map((act) => (
               <div
                 key={act.id}
                 className="flex items-start gap-3 pb-3 border-b border-[#E2E8F0] last:border-0 last:pb-0"

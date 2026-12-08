@@ -161,3 +161,26 @@ export interface SubjectItem {
   units: SyllabusUnit[];
 }
 
+export interface NoticeItem {
+  id: string;
+  title: string;
+  message: string;
+  category: "Academic" | "Exam" | "Holiday" | "Fee" | "General";
+  audience: "All" | "Teachers" | "Parents";
+  date: string;
+  author: string;
+}
+
+export interface TimetableSlot {
+  id: string;
+  day: "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday";
+  period: string;
+  time: string;
+  classGrade: string;
+  section: string;
+  subject: string;
+  teacherId: string;
+  teacherName: string;
+  room: string;
+}
+

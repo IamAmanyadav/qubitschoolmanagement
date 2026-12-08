@@ -4,25 +4,20 @@ import React from "react";
 import { CreditCard, Download, CheckCircle2, Clock } from "lucide-react";
 import { useEduManage } from "@/lib/store";
 import { Badge, Button, Card } from "@/components/ui/primitives";
+import { FeeReceiptModal } from "@/components/ui/PrintPreviewModal";
+import { FeeRecord } from "@/lib/types";
 import { formatCurrency } from "@/lib/utils";
 
 export default function ParentFeesPage() {
-  const { students, fees, updateFeeStatus, addToast } = useEduManage();
+  const { students, fees, updateFeeStatus } = useEduManage();
+  const [receiptFee, setReceiptFee] = React.useState<FeeRecord | null>(null);
   const child = students.find((s) => s.id === "STU-1001") || students[0];
   const myFees = fees.filter((f) => f.studentId === child?.id);
   const current = myFees[0];
 
-  const totalAnnual = current?.totalAmount ?? 4800;
-  const paidAmount = current?.paidAmount ?? 3600;
+  const totalAnnual = current?.totalAmount ?? 54000;
+  const paidAmount = current?.paidAmount ?? 36000;
   const pendingAmount = Math.max(0, totalAnnual - paidAmount);
-
-  const handleDownloadReceipt = (receiptNo: string) => {
-    addToast({
-      title: "Receipt downloaded",
-      description: `Simulated PDF receipt ${receiptNo} saved.`,
-      variant: "info",
-    });
-  };
 
   return (
     <div className="space-y-6">
@@ -131,9 +126,7 @@ export default function ParentFeesPage() {
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={() =>
-                        handleDownloadReceipt(f.receiptNo || f.id)
-                      }
+                      onClick={() => setReceiptFee(f)}
                     >
                       <Download className="w-3.5 h-3.5" /> Receipt
                     </Button>
@@ -144,6 +137,8 @@ export default function ParentFeesPage() {
           </table>
         </div>
       </Card>
+
+      <FeeReceiptModal fee={receiptFee} onClose={() => setReceiptFee(null)} />
     </div>
   );
 }

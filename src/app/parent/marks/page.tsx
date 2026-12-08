@@ -1,14 +1,16 @@
 "use client";
 
-import React, { useMemo } from "react";
-import { Award } from "lucide-react";
+import React, { useMemo, useState } from "react";
+import { Award, Printer } from "lucide-react";
 import { useEduManage } from "@/lib/store";
-import { Badge, Card } from "@/components/ui/primitives";
+import { Badge, Button, Card } from "@/components/ui/primitives";
+import { ReportCardModal } from "@/components/ui/PrintPreviewModal";
 import { calculateGrade } from "@/lib/utils";
 import { PerformanceComparisonChart } from "@/components/charts/AnalyticsCharts";
 
 export default function ParentMarksPage() {
   const { students, marks } = useEduManage();
+  const [printOpen, setPrintOpen] = useState(false);
   const child = students.find((s) => s.id === "STU-1001") || students[0];
 
   const midTermMarks = useMemo(
@@ -45,13 +47,18 @@ export default function ParentMarksPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-xl font-bold text-[#111827]">
-          Academic Performance
-        </h2>
-        <p className="text-sm text-[#64748B]">
-          Subject-wise marks, grades, and examination progress comparison for {child?.name}.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-xl font-bold text-[#111827]">
+            Academic Performance
+          </h2>
+          <p className="text-sm text-[#64748B]">
+            Subject-wise marks, grades, and examination progress comparison for {child?.name}.
+          </p>
+        </div>
+        <Button variant="outline" onClick={() => setPrintOpen(true)}>
+          <Printer className="w-4 h-4" /> Print Report Card
+        </Button>
       </div>
 
       {/* Overall Summary */}
@@ -148,6 +155,12 @@ export default function ParentMarksPage() {
           </table>
         </div>
       </Card>
+
+      <ReportCardModal
+        student={printOpen ? child : null}
+        marks={marks}
+        onClose={() => setPrintOpen(false)}
+      />
     </div>
   );
 }

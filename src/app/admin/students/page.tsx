@@ -11,6 +11,7 @@ import {
   Mail,
   MapPin,
   User,
+  Printer,
 } from "lucide-react";
 import { useEduManage } from "@/lib/store";
 import { FeeStatus, Student } from "@/lib/types";
@@ -23,6 +24,7 @@ import {
   Select,
 } from "@/components/ui/primitives";
 import { ConfirmDialog, Modal } from "@/components/ui/overlays";
+import { ReportCardModal } from "@/components/ui/PrintPreviewModal";
 import { calculateGrade, formatCurrency } from "@/lib/utils";
 
 const EMPTY_FORM = {
@@ -64,6 +66,7 @@ export default function AdminStudentsPage() {
   const [formState, setFormState] = useState(EMPTY_FORM);
 
   const [profileStudent, setProfileStudent] = useState<Student | null>(null);
+  const [reportCardStudent, setReportCardStudent] = useState<Student | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Student | null>(null);
 
   const filtered = useMemo(() => {
@@ -459,9 +462,18 @@ export default function AdminStudentsPage() {
                   </p>
                 </div>
               </div>
-              <Badge variant="default">
-                Attendance: {profileStudent.attendancePercentage}%
-              </Badge>
+              <div className="flex items-center gap-2">
+                <Badge variant="default">
+                  Attendance: {profileStudent.attendancePercentage}%
+                </Badge>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setReportCardStudent(profileStudent)}
+                >
+                  <Printer className="w-3.5 h-3.5" /> Report Card
+                </Button>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -628,6 +640,12 @@ export default function AdminStudentsPage() {
             ? `Are you sure you want to remove ${deleteTarget.name} (${deleteTarget.id})? This will also remove their fee record in the demo.`
             : ""
         }
+      />
+
+      <ReportCardModal
+        student={reportCardStudent}
+        marks={marks}
+        onClose={() => setReportCardStudent(null)}
       />
     </div>
   );

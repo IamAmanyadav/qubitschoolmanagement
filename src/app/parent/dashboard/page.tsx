@@ -9,13 +9,17 @@ import {
   Users,
   ArrowUpRight,
   Bell,
+  Megaphone,
 } from "lucide-react";
 import { useEduManage } from "@/lib/store";
 import { Avatar, Badge, Card } from "@/components/ui/primitives";
 import { formatCurrency } from "@/lib/utils";
 
 export default function ParentDashboardPage() {
-  const { students, marks, fees, ptms, notifications } = useEduManage();
+  const { students, marks, fees, ptms, notifications, notices } = useEduManage();
+  const parentNotices = notices.filter(
+    (n) => n.audience === "All" || n.audience === "Parents"
+  );
   const child = students.find((s) => s.id === "STU-1001") || students[0];
 
   const childMarks = marks.filter(
@@ -150,13 +154,25 @@ export default function ParentDashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card className="p-5">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-semibold text-[#111827]">
-              Recent School Notifications
+            <h3 className="text-sm font-semibold text-[#111827] flex items-center gap-2">
+              <Megaphone className="w-4 h-4 text-[#2563EB]" /> School Notices &amp; Alerts
             </h3>
             <Bell className="w-4 h-4 text-[#64748B]" />
           </div>
           <div className="space-y-3">
-            {parentNotifs.map((n) => (
+            {parentNotices.slice(0, 2).map((n) => (
+              <div
+                key={n.id}
+                className="p-3 rounded-[10px] bg-[#EFF6FF]/60 border border-[#DBEAFE]"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-semibold text-[#111827]">{n.title}</p>
+                  <span className="text-[11px] text-[#2563EB] font-medium">{n.category}</span>
+                </div>
+                <p className="text-xs text-[#64748B] mt-1 line-clamp-2">{n.message}</p>
+              </div>
+            ))}
+            {parentNotifs.slice(0, 2).map((n) => (
               <div
                 key={n.id}
                 className="p-3 rounded-[10px] bg-[#F8FAFC] border border-[#E2E8F0]"

@@ -9,6 +9,8 @@ import {
   CreditCard,
   BarChart3,
   BookMarked,
+  CalendarDays,
+  Megaphone,
   Settings,
 } from "lucide-react";
 import { DashboardShell, NavItem } from "@/components/layout/DashboardShell";
@@ -18,8 +20,10 @@ const ADMIN_NAV: NavItem[] = [
   { label: "Students", href: "/admin/students", icon: Users },
   { label: "Teachers", href: "/admin/teachers", icon: BookOpen },
   { label: "Subjects & Syllabus", href: "/admin/subjects", icon: BookMarked },
+  { label: "Timetable", href: "/admin/timetable", icon: CalendarDays },
   { label: "Attendance", href: "/admin/attendance", icon: CalendarCheck },
   { label: "Fees Management", href: "/admin/fees", icon: CreditCard },
+  { label: "Notices", href: "/admin/notices", icon: Megaphone },
   { label: "Reports", href: "/admin/reports", icon: BarChart3 },
   { label: "Settings", href: "/admin/settings", icon: Settings },
 ];

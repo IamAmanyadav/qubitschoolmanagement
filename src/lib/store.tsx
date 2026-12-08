@@ -8,6 +8,7 @@ import {
   ExamMark,
   FeeRecord,
   FeeStatus,
+  NoticeItem,
   NotificationItem,
   PTMMeeting,
   PTMStatus,
@@ -16,6 +17,7 @@ import {
   SubjectItem,
   SyllabusUnit,
   Teacher,
+  TimetableSlot,
   UserRole,
 } from "./types";
 import {
@@ -23,12 +25,14 @@ import {
   INITIAL_ATTENDANCE,
   INITIAL_FEES,
   INITIAL_MARKS,
+  INITIAL_NOTICES,
   INITIAL_NOTIFICATIONS,
   INITIAL_PTMS,
   INITIAL_REVIEWS,
   INITIAL_STUDENTS,
   INITIAL_SUBJECTS,
   INITIAL_TEACHERS,
+  INITIAL_TIMETABLE,
 } from "./mock-data";
 
 export interface ToastMessage {
@@ -48,6 +52,8 @@ interface EduManageContextValue {
   ptms: PTMMeeting[];
   reviews: ReviewItem[];
   subjects: SubjectItem[];
+  notices: NoticeItem[];
+  timetable: TimetableSlot[];
   notifications: NotificationItem[];
   activities: ActivityItem[];
   toasts: ToastMessage[];
@@ -91,13 +97,20 @@ interface EduManageContextValue {
   updateSubjectSyllabus: (subjectId: string, units: SyllabusUnit[]) => void;
   togglePublishSyllabus: (subjectId: string, publish: boolean) => void;
   deleteSubject: (subjectId: string) => void;
+  // Notices
+  addNotice: (notice: Omit<NoticeItem, "id" | "date">) => void;
+  deleteNotice: (noticeId: string) => void;
+  // Timetable
+  addTimetableSlot: (slot: Omit<TimetableSlot, "id">) => void;
+  updateTimetableSlot: (id: string, updates: Partial<TimetableSlot>) => void;
+  deleteTimetableSlot: (id: string) => void;
   // Reset demo data
   resetDemoData: () => void;
 }
 
 const EduManageContext = createContext<EduManageContextValue | null>(null);
 
-const STORAGE_KEY = "edumanage_erp_demo_v1";
+const STORAGE_KEY = "edumanage_erp_demo_v2";
 
 interface PersistedState {
   students: Student[];
@@ -108,6 +121,8 @@ interface PersistedState {
   ptms: PTMMeeting[];
   reviews: ReviewItem[];
   subjects: SubjectItem[];
+  notices: NoticeItem[];
+  timetable: TimetableSlot[];
   notifications: NotificationItem[];
   activities: ActivityItem[];
 }
@@ -122,6 +137,8 @@ export function EduManageProvider({ children }: { children: React.ReactNode }) {
   const [ptms, setPtms] = useState<PTMMeeting[]>(INITIAL_PTMS);
   const [reviews, setReviews] = useState<ReviewItem[]>(INITIAL_REVIEWS);
   const [subjects, setSubjects] = useState<SubjectItem[]>(INITIAL_SUBJECTS);
+  const [notices, setNotices] = useState<NoticeItem[]>(INITIAL_NOTICES);
+  const [timetable, setTimetable] = useState<TimetableSlot[]>(INITIAL_TIMETABLE);
   const [notifications, setNotifications] = useState<NotificationItem[]>(INITIAL_NOTIFICATIONS);
   const [activities, setActivities] = useState<ActivityItem[]>(INITIAL_ACTIVITIES);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -139,6 +156,8 @@ export function EduManageProvider({ children }: { children: React.ReactNode }) {
         if (parsed.ptms) setPtms(parsed.ptms);
         if (parsed.reviews) setReviews(parsed.reviews);
         if (parsed.subjects) setSubjects(parsed.subjects);
+        if (parsed.notices) setNotices(parsed.notices);
+        if (parsed.timetable) setTimetable(parsed.timetable);
         if (parsed.notifications) setNotifications(parsed.notifications);
         if (parsed.activities) setActivities(parsed.activities);
       }
@@ -161,6 +180,8 @@ export function EduManageProvider({ children }: { children: React.ReactNode }) {
         ptms,
         reviews,
         subjects,
+        notices,
+        timetable,
         notifications,
         activities,
       };
@@ -168,7 +189,7 @@ export function EduManageProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // Ignore storage quota errors
     }
-  }, [isHydrated, students, teachers, attendance, marks, fees, ptms, reviews, subjects, notifications, activities]);
+  }, [isHydrated, students, teachers, attendance, marks, fees, ptms, reviews, subjects, notices, timetable, notifications, activities]);
 
   const dismissToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
@@ -526,6 +547,71 @@ export function EduManageProvider({ children }: { children: React.ReactNode }) {
     [addToast]
   );
 
+  const addNotice = useCallback(
+    (notice: Omit<NoticeItem, "id" | "date">) => {
+      const newNotice: NoticeItem = {
+        ...notice,
+        id: `NTC-${Math.floor(200 + Math.random() * 799)}`,
+        date: new Date().toISOString().slice(0, 10),
+      };
+      setNotices((prev) => [newNotice, ...prev]);
+      pushActivity("Notice Published", `${newNotice.title} (${newNotice.audience})`, "student");
+      addToast({ title: "Notice published", description: `Visible to ${newNotice.audience}.`, variant: "success" });
+    },
+    [pushActivity, addToast]
+  );
+
+  const deleteNotice = useCallback(
+    (noticeId: string) => {
+      setNotices((prev) => prev.filter((n) => n.id !== noticeId));
+      addToast({ title: "Notice removed", variant: "info" });
+    },
+    [addToast]
+  );
+
+  const addTimetableSlot = useCallback(
+    (slot: Omit<TimetableSlot, "id">) => {
+      const newSlot: TimetableSlot = {
+        ...slot,
+        id: `TT-${Date.now()}`,
+      };
+      setTimetable((prev) => [...prev, newSlot]);
+      pushActivity(
+        "Timetable Updated",
+        `Added ${newSlot.subject} for ${newSlot.classGrade}-${newSlot.section} on ${newSlot.day}`,
+        "teacher"
+      );
+      addToast({
+        title: "Period scheduled",
+        description: `${newSlot.subject} (${newSlot.day}, ${newSlot.period}) added.`,
+        variant: "success",
+      });
+    },
+    [pushActivity, addToast]
+  );
+
+  const updateTimetableSlot = useCallback(
+    (id: string, updates: Partial<TimetableSlot>) => {
+      setTimetable((prev) =>
+        prev.map((slot) => (slot.id === id ? { ...slot, ...updates } : slot))
+      );
+      addToast({
+        title: "Timetable adjusted",
+        description: "Period schedule updated across portals.",
+        variant: "success",
+      });
+    },
+    [addToast]
+  );
+
+  const deleteTimetableSlot = useCallback(
+    (id: string) => {
+      setTimetable((prev) => prev.filter((slot) => slot.id !== id));
+      addToast({ title: "Period removed", variant: "info" });
+    },
+    [addToast]
+  );
+
   const resetDemoData = useCallback(() => {
     localStorage.removeItem(STORAGE_KEY);
     setStudents(INITIAL_STUDENTS);
@@ -536,6 +622,8 @@ export function EduManageProvider({ children }: { children: React.ReactNode }) {
     setPtms(INITIAL_PTMS);
     setReviews(INITIAL_REVIEWS);
     setSubjects(INITIAL_SUBJECTS);
+    setNotices(INITIAL_NOTICES);
+    setTimetable(INITIAL_TIMETABLE);
     setNotifications(INITIAL_NOTIFICATIONS);
     setActivities(INITIAL_ACTIVITIES);
     addToast({ title: "Demo data reset", description: "All records restored to initial defaults.", variant: "info" });
@@ -553,6 +641,8 @@ export function EduManageProvider({ children }: { children: React.ReactNode }) {
         ptms,
         reviews,
         subjects,
+        notices,
+        timetable,
         notifications,
         activities,
         toasts,
@@ -578,6 +668,11 @@ export function EduManageProvider({ children }: { children: React.ReactNode }) {
         updateSubjectSyllabus,
         togglePublishSyllabus,
         deleteSubject,
+        addNotice,
+        deleteNotice,
+        addTimetableSlot,
+        updateTimetableSlot,
+        deleteTimetableSlot,
         resetDemoData,
       }}
     >

@@ -900,11 +900,11 @@ export function LandingClient() {
             <ul className="space-y-2 text-xs text-slate-400">
               <li className="flex items-center gap-2">
                 <MapPin className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />
-                <span>450 Academic Way, Oakridge, CA</span>
+                <span>142 MG Road, Indiranagar, Bengaluru</span>
               </li>
               <li className="flex items-center gap-2">
                 <Phone className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />
-                <span>+1 (555) 890-2400</span>
+                <span>+91 80 4120 8800</span>
               </li>
               <li className="flex items-center gap-2">
                 <Mail className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />

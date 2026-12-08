@@ -1,15 +1,17 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { Search, CreditCard, CheckCircle2, AlertTriangle, Clock } from "lucide-react";
+import { Search, CreditCard, CheckCircle2, AlertTriangle, Clock, Printer } from "lucide-react";
 import { useEduManage } from "@/lib/store";
 import { FEE_STRUCTURE } from "@/lib/mock-data";
-import { FeeStatus } from "@/lib/types";
+import { FeeRecord, FeeStatus } from "@/lib/types";
 import { Badge, Button, Card, Input, Select } from "@/components/ui/primitives";
+import { FeeReceiptModal } from "@/components/ui/PrintPreviewModal";
 import { formatCurrency } from "@/lib/utils";
 
 export default function AdminFeesPage() {
   const { fees, updateFeeStatus } = useEduManage();
+  const [receiptFee, setReceiptFee] = useState<FeeRecord | null>(null);
 
   const [tab, setTab] = useState<"records" | "structure" | "history">("records");
   const [search, setSearch] = useState("");
@@ -299,6 +301,15 @@ export default function AdminFeesPage() {
                       <td className="py-3.5 px-4 text-xs text-[#64748B]">
                         {f.lastPaymentDate || "2026-09-01"}
                       </td>
+                      <td className="py-3.5 px-4 text-right">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setReceiptFee(f)}
+                        >
+                          <Printer className="w-3.5 h-3.5" /> Receipt
+                        </Button>
+                      </td>
                     </tr>
                   ))}
               </tbody>
@@ -306,6 +317,8 @@ export default function AdminFeesPage() {
           </div>
         </Card>
       )}
+
+      <FeeReceiptModal fee={receiptFee} onClose={() => setReceiptFee(null)} />
     </div>
   );
 }

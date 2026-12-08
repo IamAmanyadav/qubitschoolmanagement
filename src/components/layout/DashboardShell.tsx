@@ -16,11 +16,14 @@ import {
   X,
   Check,
   BookOpen,
+  Search,
+  ArrowRight,
 } from "lucide-react";
 import { UserRole } from "@/lib/types";
 import { useEduManage } from "@/lib/store";
 import { cn } from "@/lib/utils";
-import { Avatar, Badge } from "@/components/ui/primitives";
+import { Avatar, Badge, Input } from "@/components/ui/primitives";
+import { Modal } from "@/components/ui/overlays";
 
 export interface NavItem {
   label: string;
@@ -56,15 +59,34 @@ export function DashboardShell({
 }: DashboardShellProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const { notifications, markNotificationRead, markAllNotificationsRead, resetDemoData } =
-    useEduManage();
+  const {
+    students,
+    teachers,
+    notifications,
+    markNotificationRead,
+    markAllNotificationsRead,
+    resetDemoData,
+  } = useEduManage();
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
 
   const notifRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, []);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -212,7 +234,30 @@ export function DashboardShell({
           </div>
 
           {/* Right actions */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            {/* Global Search Trigger */}
+            <button
+              onClick={() => setSearchOpen(true)}
+              className="hidden md:inline-flex items-center gap-2 px-3 py-1.5 rounded-[10px] border border-[#E2E8F0] bg-white/80 hover:bg-white text-xs text-[#64748B] hover:text-[#111827] transition-colors cursor-pointer"
+              title="Quick Search (Ctrl+K)"
+            >
+              <Search className="w-3.5 h-3.5 text-[#2563EB]" />
+              <span>Search...</span>
+              <kbd className="px-1.5 py-0.5 text-[10px] font-mono bg-[#F8FAFC] border border-[#E2E8F0] rounded">
+                Ctrl+K
+              </kbd>
+            </button>
+
+            {/* Quick Reset Demo */}
+            <button
+              onClick={resetDemoData}
+              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[10px] border border-[#E2E8F0] bg-white/80 hover:bg-white text-xs text-[#64748B] hover:text-[#111827] transition-colors cursor-pointer"
+              title="Reset Demo Data"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span className="hidden xl:inline">Reset</span>
+            </button>
+
             {/* Notifications */}
             <div className="relative" ref={notifRef}>
               <button
@@ -365,6 +410,121 @@ export function DashboardShell({
           {children}
         </main>
       </div>
+
+      {/* Ctrl+K Global Search Modal */}
+      <Modal
+        open={searchOpen}
+        onClose={() => {
+          setSearchOpen(false);
+          setSearchQuery("");
+        }}
+        title="Quick Search"
+        description="Jump to any student, teacher, or module across EduManage"
+        maxWidth="max-w-lg"
+      >
+        <div className="space-y-4">
+          <div className="relative">
+            <Search className="w-4 h-4 text-[#94A3B8] absolute left-3 top-3" />
+            <Input
+              autoFocus
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Type student name, teacher, or module..."
+              className="pl-9"
+            />
+          </div>
+
+          <div className="max-h-72 overflow-y-auto space-y-3">
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B] mb-1.5">
+                Modules
+              </p>
+              <div className="space-y-1">
+                {navItems
+                  .filter((n) =>
+                    n.label.toLowerCase().includes(searchQuery.toLowerCase())
+                  )
+                  .map((n) => (
+                    <button
+                      key={n.href}
+                      onClick={() => {
+                        router.push(n.href);
+                        setSearchOpen(false);
+                        setSearchQuery("");
+                      }}
+                      className="w-full px-3 py-2 rounded-lg text-left text-xs font-medium text-[#111827] hover:bg-[#EFF6FF] flex items-center justify-between cursor-pointer"
+                    >
+                      <span>{n.label}</span>
+                      <ArrowRight className="w-3.5 h-3.5 text-[#2563EB]" />
+                    </button>
+                  ))}
+              </div>
+            </div>
+
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B] mb-1.5">
+                Students
+              </p>
+              <div className="space-y-1">
+                {students
+                  .filter((s) =>
+                    s.name.toLowerCase().includes(searchQuery.toLowerCase())
+                  )
+                  .slice(0, 4)
+                  .map((s) => (
+                    <button
+                      key={s.id}
+                      onClick={() => {
+                        router.push("/admin/students");
+                        setSearchOpen(false);
+                        setSearchQuery("");
+                      }}
+                      className="w-full px-3 py-2 rounded-lg text-left text-xs text-[#111827] hover:bg-[#EFF6FF] flex items-center justify-between cursor-pointer"
+                    >
+                      <span>
+                        <strong>{s.name}</strong> ({s.classGrade}-{s.section})
+                      </span>
+                      <span className="font-mono text-[11px] text-[#64748B]">
+                        {s.id}
+                      </span>
+                    </button>
+                  ))}
+              </div>
+            </div>
+
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B] mb-1.5">
+                Teachers
+              </p>
+              <div className="space-y-1">
+                {teachers
+                  .filter((t) =>
+                    t.name.toLowerCase().includes(searchQuery.toLowerCase())
+                  )
+                  .slice(0, 4)
+                  .map((t) => (
+                    <button
+                      key={t.id}
+                      onClick={() => {
+                        router.push("/admin/teachers");
+                        setSearchOpen(false);
+                        setSearchQuery("");
+                      }}
+                      className="w-full px-3 py-2 rounded-lg text-left text-xs text-[#111827] hover:bg-[#EFF6FF] flex items-center justify-between cursor-pointer"
+                    >
+                      <span>
+                        <strong>{t.name}</strong> ({t.subject})
+                      </span>
+                      <span className="font-mono text-[11px] text-[#64748B]">
+                        {t.id}
+                      </span>
+                    </button>
+                  ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }
